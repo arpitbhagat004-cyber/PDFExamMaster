@@ -1,0 +1,2 @@
+-keep class com.pdfexammaster.app.** { *; }
+-dontwarn com.tom_roush.**
