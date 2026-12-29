@@ -1,0 +1,24 @@
+[
+  {
+    "id": "neet-2024-starter",
+    "exam": "neet",
+    "title": "NEET (UG) 2024 — Starter Set",
+    "year": 2024,
+    "durationMin": 20,
+    "posMark": 4,
+    "negMark": 1,
+    "file": "exams/neet-2024-starter.json",
+    "count": 5
+  },
+  {
+    "id": "jee-2024-starter",
+    "exam": "jee",
+    "title": "JEE Mains 2024 — Starter Set",
+    "year": 2024,
+    "durationMin": 15,
+    "posMark": 4,
+    "negMark": 1,
+    "file": "exams/jee-2024-starter.json",
+    "count": 5
+  }
+]
