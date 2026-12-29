@@ -120,30 +120,21 @@ class MainActivity : AppCompatActivity() {
             try {
                 contentResolver.openInputStream(uri)?.use { inputStream ->
                     PDDocument.load(inputStream).use { document ->
-                        val stripper = PDFTextStripper().apply {
-                            sortByPosition = true
-                        }
+                        val stripper = PDFTextStripper().apply { sortByPosition = true }
                         val text = stripper.getText(document) ?: ""
-                        val pageCount = document.numberOfPages
                         val payload = JSONObject().apply {
                             put("text", text)
                             put("fileName", fileName)
-                            put("pages", pageCount)
+                            put("pages", document.numberOfPages)
                         }
                         val jsArg = JSONObject.quote(payload.toString())
                         runOnUiThread {
-                            webView.evaluateJavascript(
-                                "window.onPdfExtracted && window.onPdfExtracted($jsArg);",
-                                null
-                            )
+                            webView.evaluateJavascript("window.onPdfExtracted && window.onPdfExtracted($jsArg);", null)
                         }
                     }
                 } ?: run {
                     runOnUiThread {
-                        webView.evaluateJavascript(
-                            "window.onPdfError && window.onPdfError('Could not open the selected PDF file.');",
-                            null
-                        )
+                        webView.evaluateJavascript("window.onPdfError && window.onPdfError('Could not open PDF.');", null)
                     }
                 }
             } catch (e: Exception) {
@@ -158,8 +149,18 @@ class MainActivity : AppCompatActivity() {
     inner class AndroidBridge {
         @JavascriptInterface
         fun pickPdf() {
+            runOnUiThread { pdfPickerLauncher.launch(arrayOf("application/pdf")) }
+        }
+
+        @JavascriptInterface
+        fun openExternalUrl(url: String) {
             runOnUiThread {
-                pdfPickerLauncher.launch(arrayOf("application/pdf"))
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    startActivity(intent)
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "Could not open YouTube link.", Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
@@ -172,34 +173,21 @@ class MainActivity : AppCompatActivity() {
                 putExtra("body", body)
             }
             val pendingIntent = PendingIntent.getBroadcast(
-                this@MainActivity,
-                id,
-                intent,
+                this@MainActivity, id, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-
             val calendar = Calendar.getInstance().apply {
                 set(Calendar.HOUR_OF_DAY, hour)
                 set(Calendar.MINUTE, minute)
                 set(Calendar.SECOND, 0)
                 set(Calendar.MILLISECOND, 0)
-                if (timeInMillis <= System.currentTimeMillis()) {
-                    add(Calendar.DAY_OF_YEAR, 1)
-                }
+                if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
             }
-
             alarmManager.setInexactRepeating(
-                AlarmManager.RTC_WAKEUP,
-                calendar.timeInMillis,
-                AlarmManager.INTERVAL_DAY,
-                pendingIntent
+                AlarmManager.RTC_WAKEUP, calendar.timeInMillis, AlarmManager.INTERVAL_DAY, pendingIntent
             )
             runOnUiThread {
-                Toast.makeText(
-                    this@MainActivity,
-                    "Daily reminder set for %02d:%02d".format(hour, minute),
-                    Toast.LENGTH_SHORT
-                ).show()
+                Toast.makeText(this@MainActivity, "Daily reminder set for %02d:%02d".format(hour, minute), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -208,9 +196,7 @@ class MainActivity : AppCompatActivity() {
             val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val intent = Intent(this@MainActivity, NotificationReceiver::class.java)
             val pendingIntent = PendingIntent.getBroadcast(
-                this@MainActivity,
-                id,
-                intent,
+                this@MainActivity, id, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             alarmManager.cancel(pendingIntent)
@@ -222,16 +208,12 @@ class MainActivity : AppCompatActivity() {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)
             }
-            runOnUiThread {
-                startActivity(Intent.createChooser(sendIntent, "Share Test Analysis"))
-            }
+            runOnUiThread { startActivity(Intent.createChooser(sendIntent, "Share Test Analysis")) }
         }
 
         @JavascriptInterface
         fun showToast(msg: String) {
-            runOnUiThread {
-                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
-            }
+            runOnUiThread { Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show() }
         }
     }
 
