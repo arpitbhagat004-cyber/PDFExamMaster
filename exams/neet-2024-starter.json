@@ -1,0 +1,57 @@
+[
+  {
+    "id": "neet_24_1",
+    "exam": "neet",
+    "year": 2024,
+    "subject": "Biology",
+    "topic": "Human Physiology",
+    "text": "Which cell type in the Islets of Langerhans secretes insulin?",
+    "options": ["Alpha cells", "Beta cells", "Delta cells", "F cells"],
+    "answer": 1,
+    "explanation": "Beta cells secrete insulin to lower blood glucose; alpha cells secrete glucagon."
+  },
+  {
+    "id": "neet_24_2",
+    "exam": "neet",
+    "year": 2024,
+    "subject": "Biology",
+    "topic": "Cell Biology",
+    "text": "Which organelle is known as the powerhouse of the eukaryotic cell?",
+    "options": ["Golgi apparatus", "Ribosome", "Mitochondrion", "Lysosome"],
+    "answer": 2,
+    "explanation": "Mitochondria generate most of the cell's ATP via aerobic respiration."
+  },
+  {
+    "id": "neet_24_3",
+    "exam": "neet",
+    "year": 2024,
+    "subject": "Chemistry",
+    "topic": "Acid-Base",
+    "text": "What is the pH of pure neutral water at 25°C?",
+    "options": ["5", "6", "7", "8"],
+    "answer": 2,
+    "explanation": "At 25°C, [H+] = [OH-] = 10^-7 M, so pH = 7."
+  },
+  {
+    "id": "neet_24_4",
+    "exam": "neet",
+    "year": 2024,
+    "subject": "Physics",
+    "topic": "Optics",
+    "text": "Which mirror always forms an erect and diminished image of a real object?",
+    "options": ["Concave mirror", "Convex mirror", "Plane mirror", "Parabolic mirror"],
+    "answer": 1,
+    "explanation": "A convex mirror diverges rays and always gives a virtual, erect, diminished image."
+  },
+  {
+    "id": "neet_24_5",
+    "exam": "neet",
+    "year": 2024,
+    "subject": "Biology",
+    "topic": "Plant Physiology",
+    "text": "During photosynthesis, oxygen is released from the splitting of:",
+    "options": ["Carbon dioxide", "Water", "Glucose", "Chlorophyll"],
+    "answer": 1,
+    "explanation": "Photolysis of water (H2O) in Photosystem II releases molecular oxygen (O2)."
+  }
+]
