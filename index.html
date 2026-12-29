@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Exam Tracker — PYQ Vault & Timed Mock Test App (UPSC, NEET, JEE, Sainik, Simultala, Navodaya, IISER)</title>
+<meta name="description" content="Exam Tracker converts any MCQ PDF into a timed mock test with weak-point analysis, YouTube video solutions, and 10-year PYQ compartments for General Competition, UPSC, NEET, JEE Mains, Sainik School, Simultala, Navodaya, and IISER." />
+<meta name="keywords" content="Exam Tracker, PDF to mock test, PYQ test generator, Sainik School PYQ, Simultala School PYQ, Navodaya JNVST PYQ, IISER IAT PYQ, NEET PYQ, JEE Mains PYQ, UPSC PYQ, SSC Railway mock test" />
+<style>
+  :root {
+    --bg: #0B0F1A;
+    --surface: #131A2B;
+    --surface-2: #1B243B;
+    --text: #F8F5EE;
+    --muted: #A3A9B8;
+    --border: rgba(212, 175, 55, 0.24);
+    --primary: #D4AF37;
+    --primary-bright: #F5D77F;
+    --on-primary: #0B0F1A;
+    --success: #22C55E;
+    --success-bg: rgba(34, 197, 94, 0.14);
+    --danger: #F87171;
+    --danger-bg: rgba(248, 113, 113, 0.14);
+    --warning: #FBBF24;
+    --warning-bg: rgba(251, 191, 36, 0.14);
+    --review: #A78BFA;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  body.light {
+    --bg: #FAF7F0;
+    --surface: #FFFFFF;
+    --surface-2: #F4EFE3;
+    --text: #141926;
+    --muted: #5F6677;
+    --border: rgba(166, 124, 0, 0.25);
+    --primary: #A67C00;
+    --primary-bright: #C99700;
+    --on-primary: #FFFFFF;
+    --success-bg: #ECFDF5;
+    --danger-bg: #FEF2F2;
+    --warning-bg: #FFFBEB;
+    --shadow: 0 6px 20px rgba(20, 25, 38, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding-bottom: 78px; line-height: 1.45;
+  }
+  body.testing { padding-bottom: 0; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: linear-gradient(135deg, #090D16, #162038);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    color: #F8F5EE; padding: 13px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #D4AF37, #F5D77F);
+    color: #0B0F1A; font-weight: 900; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
+  }
+  .topbar h1 { font-size: 18px; margin: 0; font-weight: 800; letter-spacing: 0.3px; color: #F5D77F; }
+  .topbar small { display: block; font-size: 10.5px; color: #C5CAD6; letter-spacing: 0.3px; }
+  .icon-btn {
+    background: rgba(212, 175, 55, 0.16); border: 1px solid rgba(212, 175, 55, 0.4);
+    color: #F5D77F; border-radius: 10px; padding: 7px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .container { padding: 14px; max-width: 760px; margin: 0 auto; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .card-title { font-size: 15px; font-weight: 800; margin: 0 0 8px 0; display: flex; align-items: center; justify-content: space-between; color: var(--primary-bright); }
+  body.light .card-title { color: var(--primary); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 4px; text-align: center;
+  }
+  .kpi .num { font-size: 19px; font-weight: 900; color: var(--primary-bright); }
+  body.light .kpi .num { color: var(--primary); }
+  .kpi .lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px; }
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .action-tile {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; text-align: left; cursor: pointer;
+    box-shadow: var(--shadow); color: var(--text);
+  }
+  .action-tile.gold {
+    background: linear-gradient(135deg, #D4AF37, #F5D77F);
+    color: #0B0F1A; border: none;
+  }
+  .action-tile .ico { font-size: 22px; margin-bottom: 6px; display: block; }
+  .action-tile b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .action-tile span { font-size: 11px; opacity: 0.85; }
+  .exam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .exam-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px; cursor: pointer; text-align: left; color: var(--text);
+  }
+  .exam-card b { display: block; font-size: 13px; color: var(--primary-bright); }
+  body.light .exam-card b { color: var(--primary); }
+  .exam-card small { font-size: 10.5px; color: var(--muted); display: block; margin-top: 3px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: 12px; padding: 11px 15px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn-primary { background: linear-gradient(135deg, #D4AF37, #F5D77F); color: #0B0F1A; width: 100%; }
+  .btn-success { background: var(--success); color: #07130B; }
+  .btn-danger { background: var(--danger); color: #1A0505; }
+  .btn-yt { background: #DC2626; color: #FFFFFF; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; background: var(--surface-2); color: var(--primary-bright);
+    border: 1px solid var(--border);
+  }
+  body.light .badge { color: var(--primary); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+  .badge-success { background: var(--success-bg); color: var(--success); border-color: transparent; }
+  .badge-warning { background: var(--warning-bg); color: var(--warning); border-color: transparent; }
+  label.fld { display: block; font-size: 11.5px; font-weight: 700; margin: 10px 0 4px; color: var(--muted); }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-size: 14px; font-family: inherit;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .chip {
+    padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    background: var(--surface); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 2px 8px;
+  }
+  .nav-item {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 10px; font-weight: 700; cursor: pointer; padding: 4px 0;
+  }
+  .nav-item .ni { font-size: 17px; }
+  .nav-item.active { color: var(--primary-bright); }
+  body.light .nav-item.active { color: var(--primary); }
+  .test-header {
+    position: sticky; top: 0; z-index: 25;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .timer-pill {
+    font-variant-numeric: tabular-nums; font-weight: 900; font-size: 14px;
+    padding: 5px 11px; border-radius: 999px; background: var(--surface-2); color: var(--primary-bright);
+    border: 1px solid var(--border);
+  }
+  .timer-pill.warn { background: var(--warning-bg); color: var(--warning); }
+  .timer-pill.crit { background: var(--danger-bg); color: var(--danger); }
+  .progress-track { height: 5px; background: var(--surface-2); width: 100%; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #D4AF37, #F5D77F); transition: width 0.25s; }
+  .option-card {
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 12px 13px; border-radius: 13px; border: 1.5px solid var(--border);
+    background: var(--surface-2); margin-bottom: 9px; cursor: pointer;
+  }
+  .option-card.selected { border-color: var(--primary-bright); background: rgba(212, 175, 55, 0.14); }
+  .opt-letter {
+    min-width: 28px; height: 28px; border-radius: 8px; background: var(--bg); color: var(--primary-bright);
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;
+  }
+  .option-card.selected .opt-letter { background: var(--primary); color: var(--on-primary); }
+  .test-footer {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 10px 12px; display: grid; grid-template-columns: auto auto 1fr; gap: 8px;
+  }
+  .palette-overlay {
+    display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.68); align-items: flex-end;
+  }
+  .palette-overlay.open { display: flex; }
+  .palette-sheet {
+    background: var(--surface); width: 100%; max-height: 75vh; border-top: 1px solid var(--border);
+    border-radius: 20px 20px 0 0; padding: 16px; overflow-y: auto;
+  }
+  .palette-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0; }
+  .pal-btn {
+    aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer;
+  }
+  .pal-btn.ans { background: var(--success); color: #07130B; border-color: var(--success); }
+  .pal-btn.rev { background: var(--review); color: #fff; border-color: var(--review); }
+  .pal-btn.cur { outline: 2.5px solid var(--primary-bright); }
+  .bar-bg { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 5px; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .alert-box { border-radius: 13px; padding: 11px 13px; margin-bottom: 9px; border-left: 4px solid var(--danger); background: var(--danger-bg); }
+  .tip-box { border-radius: 13px; padding: 11px 13px; margin-bottom: 9px; border-left: 4px solid var(--primary); background: var(--surface-2); }
+  .strong-box { border-radius: 13px; padding: 11px 13px; margin-bottom: 9px; border-left: 4px solid var(--success); background: var(--success-bg); }
+  .q-review { border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: var(--surface-2); }
+  .q-review.correct { border-left: 4px solid var(--success); }
+  .q-review.wrong { border-left: 4px solid var(--danger); }
+  .q-review.skipped { border-left: 4px solid var(--warning); }
+  .modal-toast {
+    display: none; position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+    background: #1B243B; color: #F5D77F; border: 1px solid rgba(212,175,55,0.45);
+    padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 100;
+  }
+</style>
+</head>
+<body>
+<div id="toast" class="modal-toast"></div>
+<header id="mainTopBar" class="topbar">
+  <div class="brand">
+    <div class="brand-mark">E</div>
+    <div>
+      <h1>Exam Tracker</h1>
+      <small>Royal PYQ Vault • PDF Mock Engine</small>
+    </div>
+  </div>
+  <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
+</header>
+
+<!-- HOME -->
+<section id="screen-home" class="screen active">
+  <div class="container">
+    <div id="routineBanner"></div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="num" id="kpiTests">0</div><div class="lbl">Tests</div></div>
+      <div class="kpi"><div class="num" id="kpiAcc">0%</div><div class="lbl">Accuracy</div></div>
+      <div class="kpi"><div class="num" id="kpiWeak">0</div><div class="lbl">Weak</div></div>
+      <div class="kpi"><div class="num" id="kpiStreak">0</div><div class="lbl">Streak</div></div>
+    </div>
+    <div class="action-grid">
+      <button class="action-tile gold" onclick="switchTab('pyq')">
+        <span class="ico">🏛️</span><b>PYQ Vault (8 Exams)</b><span>10-Yr compartments & solutions</span>
+      </button>
+      <button class="action-tile" onclick="triggerPdfPicker()">
+        <span class="ico">📄</span><b>PDF to Mock Test</b><span>Auto-extract Qs & timer</span>
+      </button>
+      <button class="action-tile" onclick="switchTab('custom')">
+        <span class="ico">🎯</span><b>Custom Builder</b><span>Weak / Strong / Slow / Mix</span>
+      </button>
+      <button class="action-tile" onclick="retakeAllIncorrect()">
+        <span class="ico">🔁</span><b>Retake Mistakes</b><span>Changed Qs & shuffled</span>
+      </button>
+    </div>
+    <div class="card">
+      <div class="card-title">Weak Points to Work On <span class="badge badge-danger" id="homeWeakCount">0</span></div>
+      <div id="homeWeakList" class="muted">Start a PYQ test or import a PDF to unlock weak-point detection & YouTube solution guidance.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent Tests <button class="btn btn-outline btn-sm" onclick="switchTab('history')">All</button></div>
+      <div id="homeRecentList" class="muted">No tests taken yet.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PYQ VAULT (8 COMPARTMENTS) -->
+<section id="screen-pyq" class="screen">
+  <div class="container">
+    <div class="card">
+      <div class="card-title">Exam Compartments (Last 10 Years)</div>
+      <p class="muted" style="margin-top:0;">Pick any exam below to generate a timed test from its PYQ bank — even if you don't have a PDF! Every question includes a direct <b>YouTube Video Solution</b> button.</p>
+      <div class="exam-grid" id="examCompartmentGrid"></div>
+    </div>
+    <div id="examDetailCard" class="card" style="display:none;">
+      <div class="card-title"><span id="edTitle">Exam</span> <span class="badge" id="edCount">0 Qs</span></div>
+      <p class="muted" id="edDesc" style="margin-top:0;"></p>
+      <label class="fld">Filter by Year (2016–2025)</label>
+      <div class="row-wrap" id="edYearChips"></div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="launchPyqTest()">🚀 Generate Timed PYQ Test</button>
+      </div>
+      <div id="edQuestionsPreview" style="margin-top:12px;max-height:240px;overflow-y:auto;"></div>
+      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;" onclick="switchTab('import')">➕ Add More PYQs via PDF / Paste Text</button>
+    </div>
+  </div>
+</section>
+
+<!-- IMPORT PDF -->
+<section id="screen-import" class="screen">
+  <div class="container">
+    <div class="card">
+      <div class="card-title">Convert PDF into Timed Test</div>
+      <p class="muted" style="margin-top:0">Select any MCQ PDF. Questions, 4 options, answer key & timer are extracted offline.</p>
+      <button class="btn btn-primary" onclick="triggerPdfPicker()">📂 Choose PDF from Phone</button>
+      <div id="pdfStatus" class="muted" style="margin-top:10px;text-align:center;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Or Paste Question Text & Save to Exam</div>
+      <label class="fld">Save / Tag Exam Compartment</label>
+      <select id="importExamSelect"></select>
+      <textarea id="pasteTextInput" style="margin-top:8px;" placeholder="Time: 10 minutes&#10;Subject: Physics&#10;Topic: Optics&#10;1. Which mirror is used as rear-view mirror?&#10;A) Concave&#10;B) Convex&#10;C) Plane&#10;D) Cylindrical&#10;Ans: B"></textarea>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-primary" onclick="parsePastedText()">✨ Parse into Test</button>
+        <button class="btn btn-outline" onclick="fillSampleText()">Sample</button>
+      </div>
+    </div>
+    <div id="parsedPreviewCard" class="card" style="display:none;">
+      <div class="card-title">Test Ready <span class="badge badge-success" id="parsedCountBadge">0 Qs</span></div>
+      <label class="fld">Test Title</label>
+      <input id="setupTitle" type="text" value="Exam Tracker Mock Test" />
+      <div class="row">
+        <div style="flex:1"><label class="fld">Time (min)</label><input id="setupTime" type="number" min="1" value="15" /></div>
+        <div style="flex:1"><label class="fld">+ Mark</label><input id="setupPos" type="number" step="0.5" value="1" /></div>
+        <div style="flex:1"><label class="fld">- Neg</label><select id="setupNeg"><option value="0">0</option><option value="0.25" selected>-0.25</option><option value="0.33">-0.33</option><option value="0.5">-0.5</option><option value="1">-1</option></select></div>
+      </div>
+      <div id="timerDetectedNote" class="muted" style="margin-top:6px;"></div>
+      <div class="row" style="margin-top:10px;">
+        <label class="row" style="font-size:12.5px;cursor:pointer;"><input type="checkbox" id="setupShuffleQ" style="width:auto;" /> Shuffle Qs</label>
+        <label class="row" style="font-size:12.5px;cursor:pointer;"><input type="checkbox" id="setupShuffleOpt" style="width:auto;" /> Shuffle Options</label>
+        <label class="row" style="font-size:12.5px;cursor:pointer;"><input type="checkbox" id="setupSavePyq" checked style="width:auto;" /> Save to Vault</label>
+      </div>
+      <div id="parsedQList" style="margin-top:10px;max-height:220px;overflow-y:auto;"></div>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="launchParsedTest()">🚀 Start Timed Test</button>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOM BUILDER -->
+<section id="screen-custom" class="screen">
+  <div class="container">
+    <div class="card">
+      <div class="card-title">Custom Test Builder (All Previous Tests)</div>
+      <label class="fld">Question Source</label>
+      <div class="row-wrap" id="customModeChips">
+        <button class="chip active" data-mode="weak" onclick="selectCustomMode('weak')">⚠️ Weak Points</button>
+        <button class="chip" data-mode="strong" onclick="selectCustomMode('strong')">💪 Strong Points</button>
+        <button class="chip" data-mode="incorrect" onclick="selectCustomMode('incorrect')">❌ Incorrect</button>
+        <button class="chip" data-mode="slow" onclick="selectCustomMode('slow')">🐢 Slowest</button>
+        <button class="chip" data-mode="bookmarked" onclick="selectCustomMode('bookmarked')">⭐ Bookmarked</button>
+        <button class="chip" data-mode="all" onclick="selectCustomMode('all')">📚 All</button>
+      </div>
+      <label class="fld">Filter by Subject</label>
+      <div class="row-wrap" id="customSubjectChips"><span class="muted">Complete a test to unlock filters.</span></div>
+      <div class="row">
+        <div style="flex:1"><label class="fld">Questions</label><input id="customCount" type="number" min="1" max="100" value="10" /></div>
+        <div style="flex:1"><label class="fld">Timer (min)</label><input id="customTime" type="number" min="1" max="180" value="10" /></div>
+        <div style="flex:1"><label class="fld">Neg Mark</label><select id="customNeg"><option value="0">0</option><option value="0.25" selected>-0.25</option><option value="0.5">-0.5</option><option value="1">-1</option></select></div>
+      </div>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+        <label class="row" style="font-size:12.5px;cursor:pointer;"><input type="checkbox" id="customShuffleOpt" checked style="width:auto;" /> Shuffle options (A/B/C/D)</label>
+        <label class="row" style="font-size:12.5px;cursor:pointer;"><input type="checkbox" id="customRemix" checked style="width:auto;" /> Change/remix questions</label>
+      </div>
+      <div id="customPoolPreview" class="muted" style="margin-top:8px;"></div>
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="launchCustomTest()">🎯 Generate Custom Test</button>
+    </div>
+    <div class="card"><div class="card-title">All-Time Topic Mastery</div><div id="allTimeMasteryList" class="muted">No data yet.</div></div>
+  </div>
+</section>
+
+<!-- ROUTINE & HISTORY -->
+<section id="screen-routine" class="screen">
+  <div class="container">
+    <div class="card">
+      <div class="card-title">Set Fixed Daily Test Routine</div>
+      <label class="fld">Routine Name</label>
+      <input id="rtName" type="text" placeholder="e.g. Morning Sainik/NEET Mock" />
+      <div class="row">
+        <div style="flex:1"><label class="fld">Daily Time</label><input id="rtTime" type="time" value="07:00" /></div>
+        <div style="flex:1"><label class="fld">Continuous Days</label><input id="rtDays" type="number" min="1" max="365" value="30" /></div>
+      </div>
+      <label class="fld">Focus</label>
+      <select id="rtFocus"><option value="weak">Weak Points Revision</option><option value="incorrect">Incorrect Retake</option><option value="pyq">PYQ Vault Practice</option><option value="pdf">New PDF Upload</option></select>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="addRoutine()">⏰ Save Routine & Reminder</button>
+    </div>
+    <div class="card"><div class="card-title">Active Routines</div><div id="routineList" class="muted">No routines set yet.</div></div>
+    <div class="card"><div class="card-title">Test History <button class="btn btn-outline btn-sm" onclick="clearAllHistory()">Clear</button></div><div id="historyList" class="muted">No completed tests yet.</div></div>
+  </div>
+</section>
+
+<!-- TEST ENGINE -->
+<section id="screen-test" class="screen">
+  <div class="test-header">
+    <div>
+      <div style="font-size:11px;color:var(--muted);" id="testTitleLabel">Exam Tracker</div>
+      <div style="font-weight:900;font-size:15px;color:var(--primary-bright);" id="testQCounter">Q 1 / 10</div>
+    </div>
+    <div class="row">
+      <span class="badge" id="qLiveTimeBadge">0s</span>
+      <div class="timer-pill" id="mainTimerPill">10:00</div>
+      <button class="icon-btn" onclick="openPalette()">☰</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="testProgressBar" style="width:10%"></div></div>
+  <div class="container" style="padding-bottom:92px;">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <div class="row-wrap">
+          <span class="badge" id="testSubjBadge">General</span>
+          <span class="badge badge-warning" id="testTopicBadge">Mixed</span>
+          <span class="badge badge-danger" id="testRemixBadge" style="display:none;">CHANGED</span>
+        </div>
+        <button class="btn btn-outline btn-sm" id="bookmarkBtn" onclick="toggleCurrentBookmark()">☆</button>
+      </div>
+      <div id="testQText" style="font-size:16px;font-weight:700;margin-bottom:14px;"></div>
+      <div id="testOptions"></div>
+      <div class="row" style="justify-content:space-between;margin-top:8px;">
+        <button class="btn btn-outline btn-sm" onclick="clearCurrentAnswer()">Clear</button>
+        <button class="btn btn-yt btn-sm" onclick="openCurrentYouTube()">▶ Video Solution</button>
+        <button class="btn btn-outline btn-sm" id="markReviewBtn" onclick="toggleMarkReview()">Review</button>
+      </div>
+    </div>
+  </div>
+  <div class="test-footer">
+    <button class="btn btn-outline" onclick="prevQuestion()">‹ Prev</button>
+    <button class="btn btn-danger" onclick="confirmSubmitTest()">Submit</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Save & Next ›</button>
+  </div>
+</section>
+
+<!-- ANALYSIS -->
+<section id="screen-analysis" class="screen">
+  <div class="container">
+    <div class="card" style="text-align:center;">
+      <div class="muted" id="anDate"></div>
+      <h2 style="margin:4px 0;font-size:21px;color:var(--primary-bright);" id="anTitle">Analysis</h2>
+      <div style="font-size:38px;font-weight:900;color:var(--primary-bright);margin:4px 0;" id="anScore">0 / 10</div>
+      <div class="kpi-grid" style="margin-top:10px;">
+        <div class="kpi"><div class="num" style="color:var(--success);" id="anCorrect">0</div><div class="lbl">Correct</div></div>
+        <div class="kpi"><div class="num" style="color:var(--danger);" id="anWrong">0</div><div class="lbl">Wrong</div></div>
+        <div class="kpi"><div class="num" style="color:var(--warning);" id="anSkip">0</div><div class="lbl">Skip</div></div>
+        <div class="kpi"><div class="num" id="anAcc">0%</div><div class="lbl">Acc</div></div>
+      </div>
+      <div class="muted" id="anTimeSummary"></div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="retakeIncorrectFromCurrent()">🔁 Retake Incorrect</button>
+        <button class="btn btn-outline btn-sm" onclick="shareCurrentReport()">📤 Share</button>
+      </div>
+      <button class="btn btn-success btn-sm" style="width:100%;margin-top:8px;" onclick="practiceWeakFromCurrent()">🎯 Practice Weak Topics</button>
+    </div>
+    <div class="card"><div class="card-title">Weak Points & Strong Points</div><div id="anWeakStrongBox"></div></div>
+    <div class="card"><div class="card-title">💡 How to Score More Marks</div><div id="anCoachBox"></div></div>
+    <div class="card"><div class="card-title">Subject & Topic Performance</div><div id="anTopicBars"></div></div>
+    <div class="card">
+      <div class="card-title">Question Review & YouTube Solutions</div>
+      <div class="row-wrap" style="margin-bottom:10px;" id="anFilterChips">
+        <button class="chip active" onclick="filterAnalysis('all', this)">All</button>
+        <button class="chip" onclick="filterAnalysis('wrong', this)">Incorrect</button>
+        <button class="chip" onclick="filterAnalysis('correct', this)">Correct</button>
+        <button class="chip" onclick="filterAnalysis('skipped', this)">Skipped</button>
+        <button class="chip" onclick="filterAnalysis('slow', this)">Slow</button>
+      </div>
+      <div id="anQuestionList"></div>
+    </div>
+  </div>
+</section>
+
+<div id="paletteOverlay" class="palette-overlay" onclick="if(event.target===this) closePalette()">
+  <div class="palette-sheet">
+    <div class="row" style="justify-content:space-between;"><b>Question Palette</b><button class="btn btn-outline btn-sm" onclick="closePalette()">Close</button></div>
+    <div class="palette-grid" id="paletteGrid"></div>
+  </div>
+</div>
+
+<nav id="bottomNav" class="bottom-nav">
+  <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span class="ni">🏠</span>Home</button>
+  <button class="nav-item" data-tab="pyq" onclick="switchTab('pyq')"><span class="ni">🏛️</span>PYQs</button>
+  <button class="nav-item" data-tab="import" onclick="switchTab('import')"><span class="ni">📄</span>PDF</button>
+  <button class="nav-item" data-tab="custom" onclick="switchTab('custom')"><span class="ni">🎯</span>Custom</button>
+  <button class="nav-item" data-tab="routine" onclick="switchTab('routine')"><span class="ni">⏰</span>Routine</button>
+</nav>
+
+<script>
+const EXAMS = [
+  { id:'general', name:'General Competition', icon:'🏦', desc:'SSC, Railway, Banking & State Exams' },
+  { id:'upsc', name:'UPSC', icon:'🏛️', desc:'Civil Services Prelims, CDS & NDA' },
+  { id:'neet', name:'NEET (UG)', icon:'🩺', desc:'Biology, Physics & Chemistry PYQs' },
+  { id:'jee', name:'JEE Mains', icon:'⚛️', desc:'Maths, Physics & Chemistry PYQs' },
+  { id:'sainik', name:'Sainik School', icon:'🎖️', desc:'AISSEE Class 6 & 9 Entrance' },
+  { id:'simultala', name:'Simultala School', icon:'🏆', desc:'SAV Bihar Entrance Exam PYQs' },
+  { id:'navodaya', name:'Navodaya (JNVST)', icon:'📘', desc:'Jawahar Navodaya Class 6 & 9' },
+  { id:'iiser', name:'IISER (IAT)', icon:'🔬', desc:'Science Aptitude Test PYQs' }
+];
+const STARTER_PYQS = [
+  { id:'p_g1', exam:'general', year:2024, subject:'Polity', topic:'Constitution', text:'Which Article of the Indian Constitution deals with Right to Equality?', options:['Article 14','Article 19','Article 21','Article 32'], answer:0, explanation:'Article 14 guarantees equality before the law.' },
+  { id:'p_g2', exam:'general', year:2023, subject:'Mathematics', topic:'Percentage', text:'What is the value of 15% of 200?', options:['20','25','30','35'], answer:2, explanation:'(15/100) × 200 = 30.' },
+  { id:'p_g3', exam:'general', year:2022, subject:'History', topic:'Modern History', text:'The Revolt of 1857 first started at which city?', options:['Delhi','Kanpur','Meerut','Jhansi'], answer:2, explanation:'Started on 10 May 1857 in Meerut.' },
+  { id:'p_u1', exam:'upsc', year:2024, subject:'Polity', topic:'Parliament', text:'Money Bills in the Indian Parliament can be introduced only in:', options:['Rajya Sabha','Lok Sabha','Joint Sitting','Any House'], answer:1, explanation:'Under Article 110, Money Bills originate only in Lok Sabha.' },
+  { id:'p_u2', exam:'upsc', year:2023, subject:'Geography', topic:'Rivers', text:'Which Indian river is known as the "Dakshin Ganga"?', options:['Krishna','Godavari','Kaveri','Mahanadi'], answer:1, explanation:'Godavari is the largest peninsular river.' },
+  { id:'p_n1', exam:'neet', year:2024, subject:'Biology', topic:'Human Body', text:'Which organ in the human body produces insulin?', options:['Liver','Pancreas','Kidney','Spleen'], answer:1, explanation:'Beta cells of pancreas secrete insulin.' },
+  { id:'p_n2', exam:'neet', year:2023, subject:'Biology', topic:'Botany', text:'Which gas is absorbed by plants during photosynthesis?', options:['Oxygen','Nitrogen','Carbon dioxide','Hydrogen'], answer:2, explanation:'CO₂ is fixed into glucose during photosynthesis.' },
+  { id:'p_j1', exam:'jee', year:2024, subject:'Physics', topic:'Electricity', text:'What is the SI unit of electric resistance?', options:['Volt','Ampere','Ohm','Watt'], answer:2, explanation:'Resistance R = V/I, measured in Ohms (Ω).' },
+  { id:'p_j2', exam:'jee', year:2023, subject:'Physics', topic:'Optics', text:'Which mirror is used as a rear-view mirror in vehicles?', options:['Concave mirror','Convex mirror','Plane mirror','Cylindrical mirror'], answer:1, explanation:'Convex mirrors provide a wide, erect, diminished view.' },
+  { id:'p_s1', exam:'sainik', year:2024, subject:'Mathematics', topic:'Speed & Time', text:'A train travels 180 km in 3 hours. What is its average speed?', options:['50 km/h','60 km/h','70 km/h','45 km/h'], answer:1, explanation:'Speed = 180 / 3 = 60 km/h.' },
+  { id:'p_s2', exam:'sainik', year:2022, subject:'General', topic:'Science', text:'What is the pH value of pure neutral water?', options:['5','6','7','8'], answer:2, explanation:'Pure water has neutral pH 7.' },
+  { id:'p_sim1', exam:'simultala', year:2024, subject:'Mathematics', topic:'Profit & Loss', text:'If an item costs 400 and is sold for 500, what is the profit percent?', options:['20%','25%','30%','15%'], answer:1, explanation:'Profit% = (100/400) × 100 = 25%.' },
+  { id:'p_sim2', exam:'simultala', year:2023, subject:'Geography', topic:'Bihar GK', text:'Which ancient university was located in Bihar?', options:['Taxila','Nalanda','Vikramshila','Both B and C'], answer:3, explanation:'Both Nalanda and Vikramshila were in Bihar.' },
+  { id:'p_nav1', exam:'navodaya', year:2024, subject:'Mathematics', topic:'Numbers', text:'Which is the smallest prime number?', options:['0','1','2','3'], answer:2, explanation:'2 is the smallest and only even prime number.' },
+  { id:'p_nav2', exam:'navodaya', year:2022, subject:'Reasoning', topic:'Series', text:'Find the next number in the series: 2, 4, 8, 16, ?', options:['24','30','32','36'], answer:2, explanation:'Each term doubles (16 × 2 = 32).' },
+  { id:'p_i1', exam:'iiser', year:2024, subject:'Physics', topic:'Mechanics', text:'Which Newton law defines the concept of force?', options:['First Law','Second Law','Third Law','Law of Gravitation'], answer:1, explanation:'Second Law gives F = ma.' },
+  { id:'p_i2', exam:'iiser', year:2023, subject:'Chemistry', topic:'Inorganic', text:'Which element has atomic number 6?', options:['Nitrogen','Carbon','Oxygen','Boron'], answer:1, explanation:'Carbon has atomic number 6.' }
+];
+
+const STORE_KEY = 'exam_tracker_v2';
+let db = loadDb();
+let parsedQuestions = [], activeTest = null, testTimerInt = null, qLiveInt = null, qEnteredAt = 0, currentAnalysis = null, customMode = 'weak', selectedCustomSubjects = new Set(), selectedExamId = 'sainik', selectedYear = 'all';
+
+function loadDb() { try { const r = localStorage.getItem(STORE_KEY); if (r) return JSON.parse(r); } catch(e){} return { history:[], routines:[], bookmarks:[], customPyqs:[], streak:0, lastTestDate:'', light:false }; }
+function saveDb() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch(e){} }
+function allPyqs() { return [...STARTER_PYQS, ...(db.customPyqs || [])]; }
+function toast(m) { const e = document.getElementById('toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => e.style.display = 'none', 2600); }
+function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtSec(s) { s = Math.max(0, Math.round(s)); const m = Math.floor(s/60), r = s%60; return m > 0 ? `${m}m ${r}s` : `${r}s`; }
+function fmtClock(s) { s = Math.max(0, Math.floor(s)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+if (db.light) document.body.classList.add('light');
+document.getElementById('themeBtn').textContent = db.light ? '🌙' : '☀️';
+function toggleTheme() { db.light = !db.light; document.body.classList.toggle('light', db.light); document.getElementById('themeBtn').textContent = db.light ? '🌙' : '☀️'; saveDb(); }
+
+function openYouTubeForQuestion(q) {
+  const url = q.youtubeUrl || ('https://www.youtube.com/results?search_query=' + encodeURIComponent(`${q.text} ${q.subject || ''} solution`));
+  if (window.AndroidBridge && window.AndroidBridge.openExternalUrl) window.AndroidBridge.openExternalUrl(url);
+  else window.open(url, '_blank');
+}
+function openCurrentYouTube() { if (activeTest) openYouTubeForQuestion(activeTest.questions[activeTest.index]); }
+
+function switchTab(tab) {
+  document.body.classList.remove('testing');
+  document.getElementById('mainTopBar').style.display = 'flex';
+  document.getElementById('bottomNav').style.display = 'grid';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'home') renderHome();
+  if (tab === 'pyq') renderPyqVault();
+  if (tab === 'custom') renderCustomBuilder();
+  if (tab === 'routine') { renderRoutines(); renderHistory(); }
+  if (tab === 'import') populateImportExamSelect();
+  window.scrollTo(0, 0);
+}
+function renderHistory() {
+  document.getElementById('historyList').innerHTML = db.history.length ? db.history.map((t,idx) => `<div class="card" style="box-shadow:none;margin-bottom:8px;cursor:pointer;" onclick="openAnalysis(db.history[${idx}])"><div class="row" style="justify-content:space-between;"><b>${esc(t.title)}</b><span class="badge badge-success">${t.score}/${t.maxScore}</span></div><div class="muted" style="margin-top:4px;">${esc(t.date)} • ${t.accuracy}% • ${fmtSec(t.timeUsedSec)}</div></div>`).join('') : 'No completed tests yet.';
+}
+function clearAllHistory() { if (confirm('Delete all test history?')) { db.history = []; saveDb(); renderHistory(); renderHome(); } }
+window.handleAndroidBack = function() {
+  if (document.getElementById('paletteOverlay').classList.contains('open')) { closePalette(); return true; }
+  if (document.getElementById('screen-test').classList.contains('active')) { confirmSubmitTest(); return true; }
+  if (document.getElementById('screen-analysis').classList.contains('active')) { switchTab('home'); return true; }
+  const t = document.querySelector('.nav-item.active')?.dataset?.tab;
+  if (t && t !== 'home') { switchTab('home'); return true; }
+  return false;
+};
+
+// PYQ VAULT
+function populateImportExamSelect() {
+  document.getElementById('importExamSelect').innerHTML = EXAMS.map(e => `<option value="${e.id}">${e.icon} ${esc(e.name)}</option>`).join('');
+}
+function renderPyqVault() {
+  const bank = allPyqs();
+  document.getElementById('examCompartmentGrid').innerHTML = EXAMS.map(e => {
+    const cnt = bank.filter(q => q.exam === e.id).length;
+    return `<button class="exam-card" onclick="openExamCompartment('${e.id}')"><b>${e.icon} ${esc(e.name)}</b><small>${esc(e.desc)}</small><div style="margin-top:6px;"><span class="badge">${cnt} PYQs</span></div></button>`;
+  }).join('');
+}
+function openExamCompartment(id) {
+  selectedExamId = id; selectedYear = 'all';
+  const exam = EXAMS.find(e => e.id === id);
+  document.getElementById('examDetailCard').style.display = 'block';
+  document.getElementById('edTitle').textContent = `${exam.icon} ${exam.name}`;
+  document.getElementById('edDesc').textContent = exam.desc;
+  const years = ['all', 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016];
+  document.getElementById('edYearChips').innerHTML = years.map(y => `<button class="chip ${y==='all'?'active':''}" onclick="filterExamYear('${y}', this)">${y==='all'?'All 10 Yrs':y}</button>`).join('');
+  updateExamPreview();
+  document.getElementById('examDetailCard').scrollIntoView({ behavior:'smooth' });
+}
+function filterExamYear(y, btn) {
+  selectedYear = y;
+  document.querySelectorAll('#edYearChips .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  updateExamPreview();
+}
+function getFilteredPyqs() {
+  return allPyqs().filter(q => q.exam === selectedExamId && (selectedYear === 'all' || String(q.year) === String(selectedYear)));
+}
+function updateExamPreview() {
+  const list = getFilteredPyqs();
+  document.getElementById('edCount').textContent = `${list.length} Qs`;
+  document.getElementById('edQuestionsPreview').innerHTML = list.length ? list.map((q, i) => `
+    <div style="border-bottom:1px solid var(--border);padding:8px 0;font-size:12.5px;">
+      <b>${i+1}. [${q.year}] ${esc(q.text)}</b>
+      <div class="row" style="justify-content:space-between;margin-top:4px;">
+        <span class="badge">${esc(q.subject)} • ${esc(q.topic)}</span>
+        <button class="btn btn-yt btn-sm" style="padding:4px 8px;font-size:10.5px;" onclick='openYouTubeForQuestion(${JSON.stringify(q).replace(/'/g,"&#39;")})'>▶ Solution</button>
+      </div>
+    </div>`).join('') : '<div class="muted">No PYQs for this year yet. Tap "Add More PYQs" below to import from any PDF!</div>';
+}
+function launchPyqTest() {
+  const qs = shuffleArr(getFilteredPyqs()).map(q => shuffleOptions(q));
+  if (!qs.length) { toast('No PYQs found for this filter. Pick "All 10 Yrs" or add via PDF.'); return; }
+  const exam = EXAMS.find(e => e.id === selectedExamId);
+  startTest({ title: `${exam.name} PYQ Mock (${selectedYear==='all'?'All Yrs':selectedYear})`, durationSec: Math.max(120, qs.length * 60), posMark: 1, negMark: 0.25, questions: qs });
+}
+
+// PDF & TEXT PARSER
+function triggerPdfPicker() {
+  switchTab('import');
+  if (window.AndroidBridge && window.AndroidBridge.pickPdf) window.AndroidBridge.pickPdf();
+  else toast('PDF picker works in the Android APK. Use Paste Text here.');
+}
+window.onPdfLoading = name => { document.getElementById('pdfStatus').innerHTML = `⏳ Reading <b>${esc(name)}</b>...`; };
+window.onPdfError = err => { document.getElementById('pdfStatus').innerHTML = `<span style="color:var(--danger)">⚠️ ${esc(err)}</span>`; };
+window.onPdfExtracted = jsonStr => {
+  try {
+    const d = JSON.parse(jsonStr);
+    document.getElementById('pasteTextInput').value = d.text || '';
+    document.getElementById('pdfStatus').innerHTML = `✅ Read <b>${esc(d.fileName)}</b> (${d.pages} pages).`;
+    document.getElementById('setupTitle').value = d.fileName.replace(/\.pdf$/i,'');
+    parseTextIntoTest(d.text || '');
+  } catch(e) { window.onPdfError('Could not process PDF.'); }
+};
+function detectTimeMinutes(text) {
+  const hr = text.match(/(?:time|duration|allowed|limit)[^\n\d]{0,20}(\d+)\s*(?:hr|hrs|hour|hours)\s*(?:and\s*)?(\d+)?\s*(?:min|mins|minute|minutes)?/i);
+  if (hr) { const m = parseInt(hr[1],10)*60 + (hr[2]?parseInt(hr[2],10):0); if (m>0&&m<=300) return { mins:m, raw:hr[0].trim() }; }
+  const mn = text.match(/(?:time|duration|allowed|limit)[^\n\d]{0,20}(\d+)\s*(?:min|mins|minute|minutes|m\b)/i);
+  if (mn) { const m = parseInt(mn[1],10); if (m>0&&m<=300) return { mins:m, raw:mn[0].trim() }; }
+  const st = text.match(/\b(\d{1,3})\s*(?:minutes|mins)\b/i);
+  if (st) { const m = parseInt(st[1],10); if (m>=2&&m<=240) return { mins:m, raw:st[0].trim() }; }
+  return null;
+}
+function guessSubj(t, fs, ft) {
+  const s = t.toLowerCase();
+  const r = [['Physics','Optics',/mirror|lens|light|refract/],['Physics','Electricity',/ohm|voltage|current|resistor/],['Physics','Mechanics',/force|newton|velocity|accel/],['Chemistry','Acid-Base',/\bph\b|acid|base|salt|atomic/],['Biology','Human Body',/blood|heart|insulin|organ|cell|vitamin/],['Mathematics','Percentage',/%|percent|profit|loss|ratio/],['Mathematics','Speed & Time',/speed|distance|train|km\/h/],['History','Modern History',/1857|gandhi|british|revolt/],['Polity','Constitution',/article|parliament|constitution/]];
+  for (const [subj, topic, rx] of r) if (rx.test(s)) return { subject:subj, topic };
+  return { subject: fs||'General', topic: ft||'Mixed' };
+}
+function parseTextIntoTest(rawText) {
+  if (!rawText.trim()) { toast('Select a PDF or paste text first.'); return; }
+  const timeInfo = detectTimeMinutes(rawText);
+  const ansMap = {};
+  const ks = rawText.split(/answer\s*key|answers\s*:|correct\s*answers/i);
+  if (ks.length > 1) { const rx = /\b(\d{1,3})\s*[\.\)\-:\s]+\s*\(?([A-Da-d])\)?/g; let m; while ((m = rx.exec(ks.slice(1).join('\n'))) !== null) ansMap[parseInt(m[1],10)] = m[2].toUpperCase().charCodeAt(0)-65; }
+  const lines = rawText.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
+  let curS='General', curT='Mixed', qs=[], curQ=null;
+  const exId = document.getElementById('importExamSelect').value || 'general';
+  function flush() {
+    if (curQ && curQ.options.length >= 2) {
+      while (curQ.options.length < 4) curQ.options.push('None of the above');
+      curQ.options = curQ.options.slice(0,4);
+      if (curQ.answer===null) curQ.answer = ansMap[curQ.num]!==undefined ? ansMap[curQ.num] : 0;
+      const g = guessSubj(curQ.text, curQ.subject, curQ.topic);
+      if (curQ.subject==='General') curQ.subject = g.subject;
+      if (curQ.topic==='Mixed') curQ.topic = g.topic;
+      curQ.exam = exId; curQ.year = new Date().getFullYear();
+      qs.push(curQ);
+    }
+    curQ = null;
+  }
+  for (const line of lines) {
+    if (/^(?:answer\s*key|correct\s*answers)\b/i.test(line)) { flush(); break; }
+    const sm = line.match(/^subject\s*[:\-]\s*(.+)/i); if (sm) { curS=sm[1].trim(); continue; }
+    const tm = line.match(/^topic\s*[:\-]\s*(.+)/i); if (tm) { curT=tm[1].trim(); continue; }
+    const am = line.match(/^(?:ans|answer|correct)\s*[:\-]\s*\(?([A-Da-d])\)?/i); if (am && curQ) { curQ.answer = am[1].toUpperCase().charCodeAt(0)-65; continue; }
+    const qsM = line.match(/^(?:Q(?:uestion)?\s*\.?\s*)?(\d{1,3})\s*[\.\)\-:]\s+(.+)/i);
+    if (qsM && !/^[A-Da-d][\.\)]/.test(line)) { flush(); curQ = { id:'q_'+Date.now()+'_'+qs.length, num:parseInt(qsM[1],10), text:qsM[2].trim(), options:[], answer:null, subject:curS, topic:curT, explanation:'' }; continue; }
+    const om = line.match(/^\(?([A-Da-d])\)?[\.\)\-:]\s*(.+)/); if (om && curQ) { curQ.options[om[1].toUpperCase().charCodeAt(0)-65] = om[2].trim(); continue; }
+    if (curQ && curQ.options.length===0 && !/^(?:time|duration|max marks)/i.test(line)) curQ.text += ' ' + line;
+  }
+  flush();
+  parsedQuestions = qs;
+  if (!qs.length) { toast('No MCQs detected. Tap "Sample" to see format.'); return; }
+  document.getElementById('parsedPreviewCard').style.display = 'block';
+  document.getElementById('parsedCountBadge').textContent = `${qs.length} Qs`;
+  document.getElementById('setupTime').value = timeInfo ? timeInfo.mins : Math.max(5, qs.length);
+  document.getElementById('timerDetectedNote').innerHTML = timeInfo ? `⏱️ Detected timer: <b>${esc(timeInfo.raw)}</b> (${timeInfo.mins} min)` : `ℹ️ Defaulted timer to ${Math.max(5, qs.length)} min`;
+  document.getElementById('parsedQList').innerHTML = qs.map((q,i)=>`<div style="border-bottom:1px solid var(--border);padding:7px 0;font-size:12px;"><b>${i+1}. ${esc(q.text)}</b><div class="row" style="justify-content:space-between;margin-top:3px;"><span class="badge">${esc(q.subject)} • ${esc(q.topic)}</span><select style="width:auto;padding:2px 6px;font-size:11px;" onchange="parsedQuestions[${i}].answer=parseInt(this.value)">${['A','B','C','D'].map((l,idx)=>`<option value="${idx}" ${q.answer===idx?'selected':''}>Ans: ${l}</option>`).join('')}</select></div></div>`).join('');
+  toast(`Parsed ${qs.length} questions!`);
+}
+function parsePastedText() { parseTextIntoTest(document.getElementById('pasteTextInput').value); }
+function fillSampleText() { document.getElementById('pasteTextInput').value = `Time: 8 minutes\nSubject: Physics\nTopic: Optics\n1. Which mirror is used as a rear-view mirror in vehicles?\nA) Concave mirror\nB) Convex mirror\nC) Plane mirror\nD) Cylindrical mirror\nAns: B\n\nSubject: Mathematics\nTopic: Percentage\n2. What is 20% of 300?\nA) 40\nB) 50\nC) 60\nD) 70\nAns: C`; parsePastedText(); }
+function launchParsedTest() {
+  if (!parsedQuestions.length) return;
+  if (document.getElementById('setupSavePyq').checked) {
+    db.customPyqs = [...(db.customPyqs || []), ...parsedQuestions];
+    saveDb();
+  }
+  let qs = parsedQuestions.map(q=>({...q, options:[...q.options]}));
+  if (document.getElementById('setupShuffleQ').checked) qs = shuffleArr(qs);
+  if (document.getElementById('setupShuffleOpt').checked) qs = qs.map(shuffleOptions);
+  startTest({ title: document.getElementById('setupTitle').value || 'Exam Tracker Test', durationSec: (parseInt(document.getElementById('setupTime').value,10)||10)*60, posMark: parseFloat(document.getElementById('setupPos').value)||1, negMark: parseFloat(document.getElementById('setupNeg').value)||0, questions: qs });
+}
+
+// SHUFFLE & REMIX
+function shuffleArr(a) { const x=[...a]; for (let i=x.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [x[i],x[j]]=[x[j],x[i]]; } return x; }
+function shuffleOptions(q) { const p=q.options.map((text,idx)=>({text,ok:idx===q.answer})); const s=shuffleArr(p); return {...q, options:s.map(z=>z.text), answer:s.findIndex(z=>z.ok)}; }
+function remixQuestion(q) {
+  const pm = q.text.match(/(\d+)\s*%\s*of\s*(\d+)/i);
+  if (pm) { const p=[10,12,15,20,25,30][Math.floor(Math.random()*6)], b=[100,200,300,400,500][Math.floor(Math.random()*5)], a=Math.round(p*b/100); return shuffleOptions({...q, id:q.id+'_v'+Date.now(), text:`What is the value of ${p}% of ${b}?`, options:[String(a),String(a+10),String(Math.max(1,a-5)),String(a+15)], answer:0, isRemixed:true}); }
+  const sm = q.text.match(/travels\s+(\d+)\s*km\s+in\s+(\d+)\s*hours/i);
+  if (sm) { const h=[2,3,4,5][Math.floor(Math.random()*4)], sp=[40,50,60,75][Math.floor(Math.random()*4)], d=h*sp; return shuffleOptions({...q, id:q.id+'_v'+Date.now(), text:`A train travels ${d} km in ${h} hours. What is its average speed?`, options:[`${sp} km/h`,`${sp+10} km/h`,`${sp-10} km/h`,`${sp+15} km/h`], answer:0, isRemixed:true}); }
+  const clean = q.text.replace(/^(Concept Re-Test: |Quick Check: )/,'');
+  return shuffleOptions({...q, id:q.id+'_r'+Date.now(), text:(Math.random()>0.5?'Concept Re-Test: ':'Quick Check: ')+clean, isRemixed:true});
+}
+
+// TEST ENGINE
+function startTest(cfg) {
+  activeTest = { title:cfg.title, durationSec:cfg.durationSec, remainingSec:cfg.durationSec, posMark:cfg.posMark??1, negMark:cfg.negMark??0.25, questions:cfg.questions.map(q=>({...q, userAnswer:null, marked:false, timeSpentSec:0})), index:0 };
+  document.body.classList.add('testing');
+  document.getElementById('mainTopBar').style.display = 'none';
+  document.getElementById('bottomNav').style.display = 'none';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-test').classList.add('active');
+  document.getElementById('testTitleLabel').textContent = activeTest.title;
+  qEnteredAt = Date.now(); renderCurrentQuestion(); clearInterval(testTimerInt); clearInterval(qLiveInt); updateTimerUI();
+  testTimerInt = setInterval(() => {
+    activeTest.remainingSec--; updateTimerUI();
+    if (activeTest.remainingSec <= 0) { recordQTime(); clearInterval(testTimerInt); clearInterval(qLiveInt); toast('⏰ Time up! Submitting...'); finishTest(); }
+  }, 1000);
+  qLiveInt = setInterval(() => { if (!activeTest) return; const q=activeTest.questions[activeTest.index]; document.getElementById('qLiveTimeBadge').textContent = Math.round(q.timeSpentSec+(Date.now()-qEnteredAt)/1000)+'s'; }, 500);
+}
+function recordQTime() { if (!activeTest) return; activeTest.questions[activeTest.index].timeSpentSec += Math.max(0,(Date.now()-qEnteredAt)/1000); qEnteredAt = Date.now(); }
+function updateTimerUI() { const p=document.getElementById('mainTimerPill'); p.textContent=fmtClock(activeTest.remainingSec); p.classList.toggle('warn',activeTest.remainingSec<=300&&activeTest.remainingSec>60); p.classList.toggle('crit',activeTest.remainingSec<=60); }
+function renderCurrentQuestion() {
+  const q=activeTest.questions[activeTest.index], tot=activeTest.questions.length;
+  document.getElementById('testQCounter').textContent = `Q ${activeTest.index+1} / ${tot}`;
+  document.getElementById('testProgressBar').style.width = `${((activeTest.index+1)/tot)*100}%`;
+  document.getElementById('testSubjBadge').textContent = q.subject||'General';
+  document.getElementById('testTopicBadge').textContent = q.topic||'Mixed';
+  document.getElementById('testRemixBadge').style.display = q.isRemixed?'inline-block':'none';
+  document.getElementById('testQText').textContent = q.text;
+  document.getElementById('bookmarkBtn').textContent = db.bookmarks.some(b=>b.text===q.text)?'★':'☆';
+  document.getElementById('markReviewBtn').textContent = q.marked?'Unmark':'Review';
+  document.getElementById('nextBtn').textContent = activeTest.index===tot-1?'Submit':'Save & Next ›';
+  const L=['A','B','C','D'];
+  document.getElementById('testOptions').innerHTML = q.options.map((opt,i)=>`<div class="option-card ${q.userAnswer===i?'selected':''}" onclick="selectOpt(${i})"><div class="opt-letter">${L[i]}</div><div style="flex:1;padding-top:2px;">${esc(opt)}</div></div>`).join('');
+}
+function selectOpt(i) { activeTest.questions[activeTest.index].userAnswer=i; renderCurrentQuestion(); }
+function clearCurrentAnswer() { activeTest.questions[activeTest.index].userAnswer=null; renderCurrentQuestion(); }
+function toggleMarkReview() { const q=activeTest.questions[activeTest.index]; q.marked=!q.marked; renderCurrentQuestion(); }
+function toggleCurrentBookmark() {
+  const q=activeTest.questions[activeTest.index], i=db.bookmarks.findIndex(b=>b.text===q.text);
+  if (i>=0) { db.bookmarks.splice(i,1); toast('Removed bookmark'); } else { db.bookmarks.push({...q}); toast('Bookmarked ★'); }
+  saveDb(); renderCurrentQuestion();
+}
+function prevQuestion() { if (activeTest.index>0) { recordQTime(); activeTest.index--; renderCurrentQuestion(); } }
+function nextQuestion() { recordQTime(); if (activeTest.index<activeTest.questions.length-1) { activeTest.index++; renderCurrentQuestion(); } else confirmSubmitTest(); }
+function openPalette() { document.getElementById('paletteGrid').innerHTML = activeTest.questions.map((q,i)=>`<button class="pal-btn ${q.marked?'rev':q.userAnswer!==null?'ans':''} ${i===activeTest.index?'cur':''}" onclick="jumpQ(${i})">${i+1}</button>`).join(''); document.getElementById('paletteOverlay').classList.add('open'); }
+function closePalette() { document.getElementById('paletteOverlay').classList.remove('open'); }
+function jumpQ(i) { recordQTime(); activeTest.index=i; closePalette(); renderCurrentQuestion(); }
+function confirmSubmitTest() { if (confirm('Submit test and view detailed analysis?')) { recordQTime(); clearInterval(testTimerInt); clearInterval(qLiveInt); finishTest(); } }
+
+function finishTest() {
+  const t=activeTest; let correct=0,wrong=0,skipped=0,totT=0; const tm={};
+  t.questions.forEach(q => {
+    const k=`${q.subject}__${q.topic}`;
+    if (!tm[k]) tm[k]={subject:q.subject,topic:q.topic,total:0,correct:0,wrong:0,skipped:0,time:0};
+    tm[k].total++; tm[k].time+=q.timeSpentSec; totT+=q.timeSpentSec;
+    if (q.userAnswer===null) { skipped++; tm[k].skipped++; q.status='skipped'; }
+    else if (q.userAnswer===q.answer) { correct++; tm[k].correct++; q.status='correct'; }
+    else { wrong++; tm[k].wrong++; q.status='wrong'; }
+  });
+  const maxScore=t.questions.length*t.posMark, score=Number((correct*t.posMark-wrong*t.negMark).toFixed(2)), acc=(correct+wrong)?Math.round(correct/(correct+wrong)*100):0;
+  const res={ id:'t_'+Date.now(), title:t.title, date:new Date().toLocaleString(), dateKey:new Date().toISOString().slice(0,10), durationSec:t.durationSec, timeUsedSec:Math.min(t.durationSec,Math.round(totT)), posMark:t.posMark, negMark:t.negMark, score, maxScore, correct, wrong, skipped, accuracy:acc, topics:Object.values(tm), questions:t.questions };
+  db.history.unshift(res);
+  if (db.lastTestDate!==res.dateKey) { const y=new Date(Date.now()-86400000).toISOString().slice(0,10); db.streak=db.lastTestDate===y?db.streak+1:1; db.lastTestDate=res.dateKey; }
+  saveDb(); activeTest=null; openAnalysis(res);
+}
+
+function openAnalysis(r) {
+  currentAnalysis=r;
+  document.body.classList.remove('testing');
+  document.getElementById('mainTopBar').style.display='flex';
+  document.getElementById('bottomNav').style.display='grid';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-analysis').classList.add('active');
+  document.getElementById('anTitle').textContent=r.title;
+  document.getElementById('anDate').textContent=r.date;
+  document.getElementById('anScore').textContent=`${r.score} / ${r.maxScore}`;
+  document.getElementById('anCorrect').textContent=r.correct;
+  document.getElementById('anWrong').textContent=r.wrong;
+  document.getElementById('anSkip').textContent=r.skipped;
+  document.getElementById('anAcc').textContent=r.accuracy+'%';
+  const avgQ=r.questions.length?r.timeUsedSec/r.questions.length:0;
+  document.getElementById('anTimeSummary').textContent=`Time: ${fmtSec(r.timeUsedSec)} / ${fmtSec(r.durationSec)} • Avg ${avgQ.toFixed(1)}s/Q`;
+  const weak=r.topics.filter(x=>x.correct/x.total<0.6), strong=r.topics.filter(x=>x.correct/x.total>=0.8);
+  let ws=weak.length?weak.map(w=>`<div class="alert-box"><b>⚠️ Weak Point: ${esc(w.topic)} (${esc(w.subject)})</b><div class="muted" style="color:var(--text);">Accuracy ${Math.round(w.correct/w.total*100)}% • Avg ${Math.round(w.time/w.total)}s/Q. Revise this topic!</div></div>`).join(''):`<div class="strong-box"><b>🎉 Strong attempt!</b> No major weak topic.</div>`;
+  ws+=strong.map(s=>`<div class="strong-box"><b>💪 Strong: ${esc(s.topic)} (${esc(s.subject)})</b></div>`).join('');
+  document.getElementById('anWeakStrongBox').innerHTML=ws;
+  const tips=[], negLost=Number((r.wrong*r.negMark).toFixed(2));
+  if (negLost>0) tips.push(`Negative marking cost you <b>${negLost} marks</b>. Skipping uncertain guesses lifts score to <b>${(r.score+negLost).toFixed(2)}</b>.`);
+  const rush=r.questions.filter(q=>q.status==='wrong'&&q.timeSpentSec<10).length;
+  if (rush>0) tips.push(`<b>${rush} wrong answer(s)</b> were rushed (<10s). Slow down & re-read carefully.`);
+  if (r.skipped>0) tips.push(`<b>${r.skipped} skipped</b> — getting half right adds <b>+${(r.skipped*r.posMark*0.5).toFixed(1)} marks</b>.`);
+  if (weak.length) tips.push(`Priority fix: revise <b>${esc(weak[0].topic)}</b> & watch the YouTube solutions below.`);
+  document.getElementById('anCoachBox').innerHTML=tips.map(t=>`<div class="tip-box">${t}</div>`).join('');
+  document.getElementById('anTopicBars').innerHTML=r.topics.map(t=>{const p=Math.round(t.correct/t.total*100),c=p>=80?'var(--success)':p>=60?'var(--warning)':'var(--danger)';return`<div style="margin-bottom:9px;"><div class="row" style="justify-content:space-between;font-size:12.5px;"><span><b>${esc(t.subject)}</b> • ${esc(t.topic)}</span><span><b>${p}%</b> (${t.correct}/${t.total})</span></div><div class="bar-bg"><div class="bar-fill" style="width:${p}%;background:${c};"></div></div></div>`;}).join('');
+  filterAnalysis('all'); window.scrollTo(0,0);
+}
+function filterAnalysis(f,btn) {
+  if (btn) { document.querySelectorAll('#anFilterChips .chip').forEach(c=>c.classList.remove('active')); btn.classList.add('active'); }
+  const r=currentAnalysis, avgQ=r.questions.length?r.timeUsedSec/r.questions.length:1, L=['A','B','C','D'];
+  const items=r.questions.filter(q=>f==='all'?true:f==='slow'?q.timeSpentSec>Math.max(20,avgQ*1.3):q.status===f);
+  document.getElementById('anQuestionList').innerHTML=items.length?items.map(q=>{
+    const sp=q.timeSpentSec<avgQ*0.7?'Fast':q.timeSpentSec>Math.max(20,avgQ*1.3)?'Slow':'Optimal';
+    return`<div class="q-review ${q.status}"><div class="row" style="justify-content:space-between;margin-bottom:4px;"><span class="badge">${esc(q.subject)} • ${esc(q.topic)}</span><span class="badge ${sp==='Slow'?'badge-danger':''}">⏱ ${Math.round(q.timeSpentSec)}s (${sp})</span></div><div style="font-weight:700;font-size:13.5px;margin:4px 0;">${esc(q.text)}</div><div style="font-size:12px;">Your: <b>${q.userAnswer!==null?L[q.userAnswer]+') '+esc(q.options[q.userAnswer]):'Skipped'}</b></div><div style="font-size:12px;color:var(--success);">Correct: <b>${L[q.answer]}) ${esc(q.options[q.answer])}</b></div>${q.explanation?`<div class="muted" style="font-size:11.5px;margin-top:3px;">💡 ${esc(q.explanation)}</div>`:''}<button class="btn btn-yt btn-sm" style="margin-top:7px;" onclick='openYouTubeForQuestion(${JSON.stringify(q).replace(/'/g,"&#39;")})'>▶ Watch Video Solution on YouTube</button></div>`;
+  }).join(''):'<div class="muted">No questions in this filter.</div>';
+}
+function retakeIncorrectFromCurrent() {
+  const w=currentAnalysis?.questions.filter(q=>q.status==='wrong')||[];
+  if (!w.length) { toast('No incorrect answers! 🎉'); return; }
+  const qs=shuffleArr(w).map(remixQuestion);
+  startTest({title:'Mistake Retake (Changed)', durationSec:Math.max(120,qs.length*60), posMark:currentAnalysis.posMark, negMark:currentAnalysis.negMark, questions:qs});
+}
+function practiceWeakFromCurrent() {
+  const wk=new Set((currentAnalysis?.topics||[]).filter(t=>t.correct/t.total<0.6).map(t=>`${t.subject}__${t.topic}`));
+  const qs=(currentAnalysis?.questions||[]).filter(q=>wk.has(`${q.subject}__${q.topic}`)).map(remixQuestion);
+  if (!qs.length) { toast('No weak topics in this test!'); return; }
+  startTest({title:'Weak Topics Drill', durationSec:Math.max(120,qs.length*60), posMark:currentAnalysis.posMark, negMark:currentAnalysis.negMark, questions:qs});
+}
+function shareCurrentReport() {
+  const r=currentAnalysis; if (!r) return;
+  const msg=`🏆 Exam Tracker Report\nTest: ${r.title}\nScore: ${r.score}/${r.maxScore} (${r.accuracy}%)\nCorrect: ${r.correct} | Wrong: ${r.wrong} | Skipped: ${r.skipped}\nTime: ${fmtSec(r.timeUsedSec)}`;
+  if (window.AndroidBridge && window.AndroidBridge.shareReport) window.AndroidBridge.shareReport(msg);
+  else { navigator.clipboard?.writeText(msg); toast('Report copied!'); }
+}
+
+// CUSTOM BUILDER
+function aggregateAllTime() {
+  const tm={}, ss=new Set(), all=[];
+  db.history.forEach(t=>t.questions.forEach(q=>{
+    ss.add(q.subject||'General');
+    const k=`${q.subject}__${q.topic}`;
+    if (!tm[k]) tm[k]={subject:q.subject,topic:q.topic,total:0,correct:0,wrong:0,time:0};
+    tm[k].total++; tm[k].time+=q.timeSpentSec||0;
+    if (q.status==='correct') tm[k].correct++; if (q.status==='wrong') tm[k].wrong++;
+    all.push(q);
+  }));
+  return { topics:Object.values(tm).map(t=>({...t,acc:t.total?Math.round(t.correct/t.total*100):0})), subjects:Array.from(ss), allQs:all };
+}
+function selectCustomMode(m) { customMode=m; document.querySelectorAll('#customModeChips .chip').forEach(c=>c.classList.toggle('active',c.dataset.mode===m)); updateCustomPoolPreview(); }
+function toggleSubjChip(s) { selectedCustomSubjects.has(s)?selectedCustomSubjects.delete(s):selectedCustomSubjects.add(s); renderCustomBuilder(); }
+function renderCustomBuilder() {
+  const st=aggregateAllTime();
+  document.getElementById('customSubjectChips').innerHTML=st.subjects.length?st.subjects.map(s=>`<button class="chip ${selectedCustomSubjects.has(s)?'active':''}" onclick="toggleSubjChip('${esc(s)}')">${esc(s)}</button>`).join(''):'<span class="muted">Complete a test to unlock filters.</span>';
+  document.getElementById('allTimeMasteryList').innerHTML=st.topics.length?st.topics.sort((a,b)=>a.acc-b.acc).map(t=>{const c=t.acc>=80?'var(--success)':t.acc>=60?'var(--warning)':'var(--danger)';return`<div style="margin-bottom:8px;"><div class="row" style="justify-content:space-between;font-size:12px;"><span><b>${esc(t.subject)}</b> • ${esc(t.topic)}</span><span><b>${t.acc}%</b></span></div><div class="bar-bg"><div class="bar-fill" style="width:${t.acc}%;background:${c};"></div></div></div>`;}).join(''):'No data yet.';
+  updateCustomPoolPreview();
+}
+function getCustomPool() {
+  const st=aggregateAllTime(); let p=[];
+  if (customMode==='bookmarked') p=[...db.bookmarks];
+  else {
+    const wk=new Set(st.topics.filter(t=>t.acc<60).map(t=>`${t.subject}__${t.topic}`));
+    const sg=new Set(st.topics.filter(t=>t.acc>=80).map(t=>`${t.subject}__${t.topic}`));
+    if (customMode==='weak') p=st.allQs.filter(q=>wk.has(`${q.subject}__${q.topic}`));
+    else if (customMode==='strong') p=st.allQs.filter(q=>sg.has(`${q.subject}__${q.topic}`));
+    else if (customMode==='incorrect') p=st.allQs.filter(q=>q.status==='wrong');
+    else if (customMode==='slow') p=[...st.allQs].sort((a,b)=>(b.timeSpentSec||0)-(a.timeSpentSec||0)).slice(0,20);
+    else p=st.allQs;
+  }
+  if (selectedCustomSubjects.size) p=p.filter(q=>selectedCustomSubjects.has(q.subject));
+  const seen=new Set(); return p.filter(q=>{const k=q.text.replace(/^(Concept Re-Test: |Quick Check: )/,''); if(seen.has(k))return false; seen.add(k); return true;});
+}
+function updateCustomPoolPreview() { document.getElementById('customPoolPreview').innerHTML=`Found <b>${getCustomPool().length}</b> matching question(s).`; }
+function launchCustomTest() {
+  const p=getCustomPool(); if (!p.length) { toast('No matching questions yet. Take a PYQ test first!'); return; }
+  const cnt=Math.min(p.length,parseInt(document.getElementById('customCount').value,10)||10);
+  const mins=parseInt(document.getElementById('customTime').value,10)||10;
+  const neg=parseFloat(document.getElementById('customNeg').value)||0;
+  const rm=document.getElementById('customRemix').checked, sh=document.getElementById('customShuffleOpt').checked;
+  const qs=shuffleArr(p).slice(0,cnt).map(q=>rm?remixQuestion(q):(sh?shuffleOptions(q):{...q}));
+  startTest({title:`Custom ${customMode.toUpperCase()} Test`, durationSec:mins*60, posMark:1, negMark:neg, questions:qs});
+}
+function retakeAllIncorrect() {
+  const w=aggregateAllTime().allQs.filter(q=>q.status==='wrong');
+  if (!w.length) { toast('No incorrect questions yet!'); return; }
+  const qs=shuffleArr(w).slice(0,15).map(remixQuestion);
+  startTest({title:'All Mistakes Retake', durationSec:Math.max(120,qs.length*60), posMark:1, negMark:0.25, questions:qs});
+}
+
+// ROUTINE
+function addRoutine() {
+  const name=document.getElementById('rtName').value.trim()||'Daily Exam Mock', time=document.getElementById('rtTime').value||'07:00', days=parseInt(document.getElementById('rtDays').value,10)||30, focus=document.getElementById('rtFocus').value;
+  const [h,m]=time.split(':').map(Number);
+  const rt={id:Math.floor(Math.random()*90000)+1000,name,time,days,focus,doneDays:0,lastDone:''};
+  db.routines.push(rt); saveDb();
+  if (window.AndroidBridge && window.AndroidBridge.scheduleRoutine) window.AndroidBridge.scheduleRoutine(rt.id,`Exam Tracker: ${name}`,`Day routine (${focus}). Tap to begin!`,h,m);
+  toast(`Routine set for ${time} daily!`); document.getElementById('rtName').value=''; renderRoutines(); renderHome();
+}
+function markRoutineDone(id) {
+  const r=db.routines.find(x=>x.id===id); if (!r) return;
+  const today=new Date().toISOString().slice(0,10);
+  if (r.lastDone===today) { toast('Done for today ✅'); return; }
+  r.doneDays++; r.lastDone=today; saveDb(); renderRoutines(); renderHome();
+}
+function deleteRoutine(id) {
+  if (window.AndroidBridge && window.AndroidBridge.cancelRoutine) window.AndroidBridge.cancelRoutine(id);
+  db.routines=db.routines.filter(x=>x.id!==id); saveDb(); renderRoutines(); renderHome();
+}
+function renderRoutines() {
+  const d=document.getElementById('routineList'), today=new Date().toISOString().slice(0,10);
+  d.innerHTML=db.routines.length?db.routines.map(r=>{const p=Math.min(100,Math.round(r.doneDays/r.days*100)),dn=r.lastDone===today;return`<div class="card" style="box-shadow:none;margin-bottom:8px;"><div class="row" style="justify-content:space-between;"><b>⏰ ${esc(r.name)}</b><span class="badge">${esc(r.time)}</span></div><div class="muted" style="margin:3px 0;">${esc(r.focus)} • ${r.doneDays}/${r.days} days (${p}%)</div><div class="bar-bg" style="margin-bottom:8px;"><div class="bar-fill" style="width:${p}%;background:var(--primary);"></div></div><div class="row"><button class="btn btn-sm ${dn?'btn-success':'btn-primary'}" onclick="markRoutineDone(${r.id})">${dn?'✅ Done':'Mark Done'}</button><button class="btn btn-outline btn-sm" onclick="deleteRoutine(${r.id})">Delete</button></div></div>`;}).join(''):'No routines set yet.';
+}
+
+// HOME
+function renderHome() {
+  const st=aggregateAllTime(), wk=st.topics.filter(t=>t.acc<60), avg=db.history.length?Math.round(db.history.reduce((s,t)=>s+t.accuracy,0)/db.history.length):0;
+  document.getElementById('kpiTests').textContent=db.history.length;
+  document.getElementById('kpiAcc').textContent=avg+'%';
+  document.getElementById('kpiWeak').textContent=wk.length;
+  document.getElementById('kpiStreak').textContent=db.streak;
+  document.getElementById('homeWeakCount').textContent=wk.length;
+  document.getElementById('routineBanner').innerHTML=db.routines.length?`<div class="card" style="background:var(--surface-2);border-color:var(--primary);"><div class="row" style="justify-content:space-between;"><div><b>⏰ ${esc(db.routines[0].name)}</b><div class="muted">${esc(db.routines[0].time)} • ${db.routines[0].doneDays}/${db.routines[0].days} days</div></div><button class="btn btn-primary btn-sm" onclick="switchTab('routine')">Open</button></div></div>`:'';
+  document.getElementById('homeWeakList').innerHTML=wk.length?wk.slice(0,4).map(w=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span>⚠️ <b>${esc(w.topic)}</b> <span class="muted">(${esc(w.subject)})</span></span><span class="badge badge-danger">${w.acc}%</span></div>`).join(''):(db.history.length?'<span style="color:var(--success);font-weight:700;">No weak topics right now!</span>':'Start a PYQ test or import a PDF to unlock weak-point detection & YouTube solution guidance.');
+  document.getElementById('homeRecentList').innerHTML=db.history.length?db.history.slice(0,3).map((t,i)=>`<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openAnalysis(db.history[${i}])"><div><b>${esc(t.title)}</b><div class="muted">${esc(t.date)}</div></div><span class="badge badge-success">${t.score}/${t.maxScore}</span></div>`).join(''):'No tests taken yet.';
+}
+
+renderHome(); populateImportExamSelect();
+</script>
+</body>
+</html>
