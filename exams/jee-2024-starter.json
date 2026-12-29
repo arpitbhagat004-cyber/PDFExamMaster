@@ -1,0 +1,57 @@
+[
+  {
+    "id": "jee_24_1",
+    "exam": "jee",
+    "year": 2024,
+    "subject": "Physics",
+    "topic": "Electricity",
+    "text": "What is the SI unit of electrical resistance?",
+    "options": ["Volt", "Ampere", "Ohm", "Watt"],
+    "answer": 2,
+    "explanation": "From Ohm's law V = IR, R = V/I has the SI unit Ohm (Ω)."
+  },
+  {
+    "id": "jee_24_2",
+    "exam": "jee",
+    "year": 2024,
+    "subject": "Mathematics",
+    "topic": "Calculus",
+    "text": "What is the derivative of sin(x) with respect to x?",
+    "options": ["cos(x)", "-cos(x)", "tan(x)", "-sin(x)"],
+    "answer": 0,
+    "explanation": "d/dx [sin(x)] = cos(x)."
+  },
+  {
+    "id": "jee_24_3",
+    "exam": "jee",
+    "year": 2024,
+    "subject": "Chemistry",
+    "topic": "Atomic Structure",
+    "text": "Which element has atomic number 6?",
+    "options": ["Nitrogen", "Carbon", "Oxygen", "Boron"],
+    "answer": 1,
+    "explanation": "Carbon (C) has 6 protons, giving it atomic number 6."
+  },
+  {
+    "id": "jee_24_4",
+    "exam": "jee",
+    "year": 2024,
+    "subject": "Physics",
+    "topic": "Mechanics",
+    "text": "Which law of motion defines force quantitatively as F = ma?",
+    "options": ["First Law", "Second Law", "Third Law", "Law of Gravitation"],
+    "answer": 1,
+    "explanation": "Newton's Second Law states F = dp/dt = ma for constant mass."
+  },
+  {
+    "id": "jee_24_5",
+    "exam": "jee",
+    "year": 2024,
+    "subject": "Mathematics",
+    "topic": "Algebra",
+    "text": "If log10(x) = 2, what is the value of x?",
+    "options": ["20", "50", "100", "200"],
+    "answer": 2,
+    "explanation": "log10(x) = 2 implies x = 10^2 = 100."
+  }
+]
