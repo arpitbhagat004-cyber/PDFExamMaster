@@ -14,7 +14,8 @@
     navodaya: { label: 'Navodaya (JNVST)', date: '2027-01-17' },
     iiser: { label: 'IISER (IAT)', date: '2027-05-23' }
   };
-const v3 = loadV3();
+  const v3 = loadV3();
+  
   const CHAPTERS = {
     neet: ['Biology: Cell Structure & Function', 'Biology: Human Physiology', 'Biology: Plant Physiology', 'Biology: Genetics & Evolution', 'Biology: Ecology', 'Chemistry: Chemical Bonding', 'Chemistry: Thermodynamics', 'Chemistry: Equilibrium', 'Chemistry: Organic Basics (GOC)', 'Physics: Kinematics & Laws of Motion', 'Physics: Optics', 'Physics: Electrostatics & Current'],
     jee: ['Physics: Kinematics & NLM', 'Physics: Work, Energy & Power', 'Physics: Electrostatics', 'Physics: Current Electricity', 'Physics: Ray & Wave Optics', 'Chemistry: Atomic Structure', 'Chemistry: Chemical Bonding', 'Chemistry: GOC & Hydrocarbons', 'Maths: Quadratic Equations', 'Maths: Limits & Derivatives', 'Maths: Integration', 'Maths: Matrices & Determinants'],
