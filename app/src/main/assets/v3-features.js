@@ -396,7 +396,76 @@
           btn.onclick = () => m.remove();
         } else btn.textContent = sec + 's';
       }, 1000);
-    }, 6000);
+  }, 6000);
+   // Camera / Book Photo -> AI MCQ Test (Gemini Vision via Worker)
+  (function setupNotesCameraAI() {
+    const btnOld = document.querySelector('button[onclick*="generateNotesTestV3"]');
+    if (!btnOld || document.getElementById('notesCamBtnV3')) return;
+    const fileInp = document.createElement('input');
+    fileInp.type = 'file';
+    fileInp.accept = 'image/*';
+    fileInp.capture = 'environment';
+    fileInp.style.display = 'none';
+    const camBtn = document.createElement('button');
+    camBtn.id = 'notesCamBtnV3';
+    camBtn.className = 'btn btn-outline';
+    camBtn.style.marginTop = '8px';
+    camBtn.textContent = '📷 Camera / Notes Photo → AI Test';
+    camBtn.onclick = () => fileInp.click();
+    btnOld.after(camBtn, fileInp);
+
+    fileInp.onchange = async () => {
+      const f = fileInp.files?.[0];
+      if (!f) return;
+      if (!GULLU_API_URL || !navigator.onLine) {
+        if (typeof toast === 'function') toast('Internet on karo — AI photo scan ke liye online zaroori hai.');
+        return;
+      }
+      camBtn.disabled = true;
+      camBtn.textContent = '⏳ Photo padh raha hoon...';
+      try {
+        const img = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = r.result; };
+          r.onerror = rej;
+          r.readAsDataURL(f);
+        });
+        const maxW = 1280, scale = Math.min(1, maxW / img.width);
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * scale);
+        cv.height = Math.round(img.height * scale);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        const base64 = cv.toDataURL('image/jpeg', 0.78).split(',')[1];
+
+        const resp = await fetch(GULLU_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'notes_mcq', imageBase64: base64, mimeType: 'image/jpeg' })
+        });
+        const d = await resp.json();
+        if (!Array.isArray(d.questions) || !d.questions.length) {
+          throw new Error(d.error || 'Saaf photo try karo.');
+        }
+        const qs = d.questions.map((q, i) => ({
+          id: 'cam_' + Date.now() + '_' + i,
+          subject: 'Notes Photo AI',
+          topic: q.topic || 'Book Page',
+          text: q.text,
+          options: q.options,
+          answer: Number(q.answer) || 0,
+          explanation: q.explanation || ''
+        }));
+        if (typeof startTest === 'function') {
+          startTest({ title: 'Camera Notes AI Test', durationSec: Math.max(120, qs.length * 45), posMark: 1, negMark: 0, questions: qs });
+        }
+      } catch (e) {
+        if (typeof toast === 'function') toast('Scan fail: ' + (e.message || 'Saaf photo try karo.'));
+      } finally {
+        camBtn.disabled = false;
+        camBtn.textContent = '📷 Camera / Notes Photo → AI Test';
+        fileInp.value = '';
+      }
+    };
   })();
-  
-})();
+
+  })
