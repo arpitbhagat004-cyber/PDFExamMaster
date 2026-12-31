@@ -341,4 +341,22 @@
   setGulluTab('academic', document.querySelector('#gulluTabs .chip'));
   renderV3HomeWidgets();
   if (!v3.profile) openProfileModal();
+  // Auto-Update Checker (APK only — compares with GitHub Pages version.json)
+  const APP_VERSION = '3.0';
+  if (window.AndroidBridge && navigator.onLine) {
+    fetch('https://arpitbhagat004-cyber.github.io/PDFExamMaster/version.json?t=' + Date.now())
+      .then(r => r.ok ? r.json() : null)
+      .then(u => {
+        if (!u || !u.version || String(u.version) === APP_VERSION) return;
+        const m = document.createElement('div');
+        m.className = 'v3-modal open';
+        m.innerHTML = `<div class="v3-box" style="text-align:center;">
+          <h3 style="margin:0 0 8px;color:#F5D77F;">🚀 New Update Ready (v${esc(u.version)})</h3>
+          <p class="muted" style="margin:0 0 14px;">${esc(u.message || 'Naya update available hai!')}</p>
+          <button class="btn btn-primary" onclick="window.AndroidBridge.openExternalUrl('${esc(u.apkUrl)}')">Download Update</button>
+          <button class="btn btn-outline" style="margin-top:8px;" onclick="this.closest('.v3-modal').remove()">Later</button>
+        </div>`;
+        document.body.appendChild(m);
+      }).catch(() => {});
+  }
 })();
