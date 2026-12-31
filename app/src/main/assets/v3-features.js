@@ -342,7 +342,7 @@
   renderV3HomeWidgets();
   if (!v3.profile) openProfileModal();
   // Auto-Update Checker (APK only — compares with GitHub Pages version.json)
-  const APP_VERSION = '3.0';
+  const APP_VERSION = '3.1';
   if (window.AndroidBridge && navigator.onLine) {
     fetch('https://arpitbhagat004-cyber.github.io/PDFExamMaster/version.json?t=' + Date.now())
       .then(r => r.ok ? r.json() : null)
@@ -359,4 +359,44 @@
         document.body.appendChild(m);
       }).catch(() => {});
   }
+    // LearnWell By Arpit Bhagat — Occasional Promo Ad (10s close lock, 12h cooldown)
+  (function setupLearnWellAd() {
+    const AD_URL = 'https://learnwellbyarpitbhagat.netlify.app';
+    const AD_KEY = 'et_learnwell_last_ad';
+    const COOLDOWN_MS = 12 * 60 * 60 * 1000;
+    const last = parseInt(localStorage.getItem(AD_KEY) || '0', 10);
+    if (Date.now() - last < COOLDOWN_MS) return;
+
+    setTimeout(() => {
+      if (document.querySelector('.v3-modal.open')) return;
+      localStorage.setItem(AD_KEY, String(Date.now()));
+      const m = document.createElement('div');
+      m.className = 'v3-modal open';
+      m.innerHTML = `<div class="v3-box" style="text-align:center;position:relative;border:1.5px solid #D4AF37;background:linear-gradient(145deg,#0B0F1A,#1A2338);padding:20px 16px;">
+        <button id="lwCloseBtn" disabled style="position:absolute;top:10px;right:10px;background:#1E293B;color:#F5D77F;border:1px solid rgba(212,175,55,0.45);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;">10s</button>
+        <div style="font-size:10px;letter-spacing:1.2px;color:#A3A9B8;margin-bottom:6px;">SPONSORED • OFFICIAL PARTNER</div>
+        <div style="font-size:21px;font-weight:900;color:#F5D77F;">LearnWell by Arpit Bhagat</div>
+        <p style="font-size:12.5px;color:#E2E8F0;margin:10px 0 14px;line-height:1.5;">Concept clarity, smart guidance aur top exam preparation — ab online ek jagah! Abhi website dekho.</p>
+        <button id="lwVisitBtn" class="btn btn-primary" style="width:100%;font-weight:900;">🚀 Visit LearnWell Website</button>
+        <div style="font-size:10px;color:#94A3B8;margin-top:8px;">learnwellbyarpitbhagat.netlify.app</div>
+      </div>`;
+      document.body.appendChild(m);
+      document.getElementById('lwVisitBtn').onclick = () => {
+        if (window.AndroidBridge && window.AndroidBridge.openExternalUrl) window.AndroidBridge.openExternalUrl(AD_URL);
+        else window.open(AD_URL, '_blank');
+      };
+      let sec = 10;
+      const btn = document.getElementById('lwCloseBtn');
+      const timer = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(timer);
+          btn.disabled = false; btn.textContent = '✕';
+          btn.style.background = '#D4AF37'; btn.style.color = '#0B0F1A';
+          btn.onclick = () => m.remove();
+        } else btn.textContent = sec + 's';
+      }, 1000);
+    }, 6000);
+  })();
+  
 })();
