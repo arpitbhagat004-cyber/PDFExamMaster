@@ -2,7 +2,7 @@
 (function initExamTrackerV3() {
   const V3_KEY = 'exam_tracker_v3';
   
-  const GULLU_API_URL = ''; // Phase 2: Paste your free Cloudflare Worker / Gemini proxy URL here
+  const GULLU_API_URL = 'https://gullu-ai.arpitbhagat004.workers.dev';
 
   const DEFAULT_DATES = {
     general: { label: 'SSC / Railway Exam', date: '2027-06-15' },
