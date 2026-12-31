@@ -397,7 +397,8 @@
         } else btn.textContent = sec + 's';
       }, 1000);
   }, 6000);
-   // Camera / Book Photo -> AI MCQ Test (Gemini Vision via Worker)
+})();  
+    // Camera / Book Photo -> AI MCQ Test (Gemini Vision via Worker)
   (function setupNotesCameraAI() {
     const btnOld = document.querySelector('button[onclick*="generateNotesTestV3"]');
     if (!btnOld || document.getElementById('notesCamBtnV3')) return;
