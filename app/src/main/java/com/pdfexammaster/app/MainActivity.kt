@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -23,10 +24,12 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
 import org.json.JSONObject
+import java.io.File
 import java.util.Calendar
 import java.util.concurrent.Executors
 
@@ -34,26 +37,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private val executor = Executors.newSingleThreadExecutor()
-    private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
-    private val fileChooserLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val callback = filePathCallback
-        filePathCallback = null
-        if (callback == null) return@registerForActivityResult
-        if (result.resultCode == Activity.RESULT_OK) {
-            val data = result.data
-            val uris = if (data?.data != null) {
-                arrayOf(data.data!!)
-            } else {
-                WebChromeClient.FileChooserParams.parseResult(result.resultCode, data)
-            }
-            callback.onReceiveValue(uris)
-        } else {
-            callback.onReceiveValue(null)
-        }
-    }
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var cameraImageUri: Uri? = null
 
     private val pdfPickerLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -67,11 +53,80 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val fileChooserLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val callback = filePathCallback
+        filePathCallback = null
+        val results: Array<Uri>? = if (result.resultCode == Activity.RESULT_OK) {
+            val dataUri = result.data?.data
+            when {
+                dataUri != null -> arrayOf(dataUri)
+                cameraImageUri != null -> arrayOf(cameraImageUri!!)
+                else -> null
+            }
+        } else {
+            null
+        }
+        callback?.onReceiveValue(results)
+        cameraImageUri = null
+    }
+
+    private val cameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        openCameraOrGalleryChooser(includeCamera = granted)
+    }
+
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (!granted) {
             Toast.makeText(this, "Enable notifications to receive daily routine alerts.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openCameraOrGalleryChooser(includeCamera: Boolean) {
+        val galleryIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+        }
+
+        val initialIntents = mutableListOf<Intent>()
+        cameraImageUri = null
+
+        if (includeCamera) {
+            try {
+                val storageDir = externalCacheDir ?: cacheDir
+                val photoFile = File.createTempFile("gullu_cam_${System.currentTimeMillis()}_", ".jpg", storageDir)
+                val photoUri = FileProvider.getUriForFile(
+                    this,
+                    "${packageName}.fileprovider",
+                    photoFile
+                )
+                cameraImageUri = photoUri
+                val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                    putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
+                    addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                initialIntents.add(cameraIntent)
+            } catch (_: Exception) {
+                cameraImageUri = null
+            }
+        }
+
+        val chooser = Intent.createChooser(galleryIntent, "Camera ya Gallery chuno")
+        if (initialIntents.isNotEmpty()) {
+            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, initialIntents.toTypedArray())
+        }
+
+        try {
+            fileChooserLauncher.launch(chooser)
+        } catch (_: Exception) {
+            filePathCallback?.onReceiveValue(null)
+            filePathCallback = null
+            cameraImageUri = null
+            Toast.makeText(this, "Camera/Gallery open nahi ho paya.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -104,22 +159,23 @@ class MainActivity : AppCompatActivity() {
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 webView: WebView?,
-                callback: ValueCallback<Array<Uri>>?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
                 fileChooserParams: FileChooserParams?
             ): Boolean {
-                filePathCallback?.onReceiveValue(null)
-                filePathCallback = callback
-                return try {
-                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "image/*"
-                    }
-                    fileChooserLauncher.launch(Intent.createChooser(intent, "Select Notes Photo"))
-                    true
-                } catch (e: Exception) {
-                    filePathCallback = null
-                    false
+                this@MainActivity.filePathCallback?.onReceiveValue(null)
+                this@MainActivity.filePathCallback = filePathCallback
+
+                val hasCameraPerm = ContextCompat.checkSelfPermission(
+                    this@MainActivity,
+                    Manifest.permission.CAMERA
+                ) == PackageManager.PERMISSION_GRANTED
+
+                if (hasCameraPerm) {
+                    openCameraOrGalleryChooser(includeCamera = true)
+                } else {
+                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                 }
+                return true
             }
         }
 
@@ -213,8 +269,8 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     startActivity(intent)
-                } catch (e: Exception) {
-                    Toast.makeText(this@MainActivity, "Could not open link.", Toast.LENGTH_SHORT).show()
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "Link open nahi ho paya.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
