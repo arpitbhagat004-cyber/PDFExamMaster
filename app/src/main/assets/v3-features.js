@@ -380,7 +380,7 @@
         try {
           const r = await fetch(GULLU_API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ prompt:q, mode:'personal' }) });
           const d = await r.json();
-          if (d.reply) { document.getElementById('gulluChat').lastChild.innerHTML = esc(d.reply); return; }
+                    if (d.reply) { document.getElementById('gulluChat').lastChild.innerHTML = esc(d.reply).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*/g, '').replace(/\n/g, '<br>'); return; }
         } catch (e) {}
       }
       const low = q.toLowerCase();
@@ -394,7 +394,7 @@
       try {
         const r = await fetch(GULLU_API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ prompt:q, mode:'academic' }) });
         const d = await r.json();
-        document.getElementById('gulluChat').lastChild.innerHTML = esc(d.reply || 'Could not answer right now.');
+                document.getElementById('gulluChat').lastChild.innerHTML = esc(d.reply || 'Could not answer right now.').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*/g, '').replace(/\n/g, '<br>');
         return;
       } catch (e) {}
     }
