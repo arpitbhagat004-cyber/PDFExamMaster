@@ -463,4 +463,107 @@
       }, 1000);
     }, 6000);
   })();
+  // Smart PDF & Test-Series Parser Fix (handles inline options, (1)-(4), multi-section Answer Keys)
+  window.parseTextIntoTest = function(rawText) {
+    if (!rawText || !rawText.trim()) { if (typeof toast === 'function') toast('Please select a PDF or paste text.'); return; }
+    let text = String(rawText).replace(/\r/g, '');
+    const timeInfo = (typeof detectTimeMinutes === 'function') ? detectTimeMinutes(text) : null;
+    // Split inline options like "(A) x (B) y" or "A) x B) y" or "(1) x (2) y" without breaking "2. (3)"
+    text = text.replace(/([^\.\)\-:\s])\s+(?=\([A-Da-d]\)\s|[A-Da-d][\.\)]\s|\([1-4]\)\s)/g, '$1\n');
+    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+    let curSubj = 'General', curTopic = 'Mixed Concepts';
+    const qs = [], answerKey = {};
+    let curQ = null, lastOptIdx = -1, inAnsSection = false;
+
+    const flushQ = () => {
+      if (curQ) {
+        const filled = curQ.options.filter(o => o && o.trim());
+        if (filled.length >= 2) {
+          for (let i = 0; i < 4; i++) if (!curQ.options[i] || !curQ.options[i].trim()) curQ.options[i] = 'None of the above';
+          curQ.options = curQ.options.slice(0, 4);
+          if (typeof guessSubjectTopic === 'function') {
+            const g = guessSubjectTopic(curQ.text, curQ.subject, curQ.topic);
+            if (curQ.subject === 'General') curQ.subject = g.subject;
+            if (curQ.topic === 'Mixed Concepts') curQ.topic = g.topic;
+          }
+          qs.push(curQ);
+        }
+      }
+      curQ = null; lastOptIdx = -1;
+    };
+
+    for (const line of lines) {
+      if (/^(?:answer\s*key|correct\s*answers|solutions?)\s*[:\-]?\s*$/i.test(line)) { flushQ(); inAnsSection = true; continue; }
+      if (inAnsSection) {
+        const mAll = [...line.matchAll(/\b(\d{1,3})\s*[\.\)\-:\s]+\s*\(?([A-Da-d1-4])\)?/g)];
+        if (mAll.length) {
+          for (const m of mAll) {
+            const val = m[2].toUpperCase();
+            answerKey[parseInt(m[1], 10)] = /[A-D]/.test(val) ? val.charCodeAt(0) - 65 : parseInt(val, 10) - 1;
+          }
+          continue;
+        }
+        if (/^(?:Q(?:uestion)?\s*\.?\s*)?\d{1,3}\s*[\.\)\-:]/i.test(line)) inAnsSection = false;
+        else continue;
+      }
+      const sMatch = line.match(/^subject\s*[:\-]\s*(.+)/i);
+      if (sMatch) { curSubj = sMatch[1].trim(); continue; }
+      const tMatch = line.match(/^topic\s*[:\-]\s*(.+)/i);
+      if (tMatch) { curTopic = tMatch[1].trim(); continue; }
+      const ansInline = line.match(/^(?:ans|answer|correct)\s*[:\-]\s*\(?([A-Da-d1-4])\)?/i);
+      if (ansInline && curQ) {
+        const v = ansInline[1].toUpperCase();
+        curQ.answer = /[A-D]/.test(v) ? v.charCodeAt(0) - 65 : parseInt(v, 10) - 1;
+        continue;
+      }
+      const qStart = line.match(/^(?:Q(?:uestion)?\s*\.?\s*)?(\d{1,3})\s*[\.\)\-:]\s+(.+)/i);
+      if (qStart && !/^\([A-Da-d1-4]\)/.test(line) && !/^[A-Da-d][\.\)]/.test(line)) {
+        flushQ();
+        curQ = { id: 'q_' + Date.now() + '_' + qs.length, num: parseInt(qStart[1], 10), text: qStart[2].trim(), options: [], answer: null, subject: curSubj, topic: curTopic, explanation: '' };
+        continue;
+      }
+      const optAlpha = line.match(/^(?:\(([A-Da-d])\)|([A-Da-d])[\.\)\-:])\s*(.+)/);
+      if (optAlpha && curQ) {
+        const idx = (optAlpha[1] || optAlpha[2]).toUpperCase().charCodeAt(0) - 65;
+        curQ.options[idx] = optAlpha[3].trim(); lastOptIdx = idx; continue;
+      }
+      const optNum = line.match(/^\(([1-4])\)\s*(.+)/);
+      if (optNum && curQ) {
+        const idx = parseInt(optNum[1], 10) - 1;
+        curQ.options[idx] = optNum[2].trim(); lastOptIdx = idx; continue;
+      }
+      const expMatch = line.match(/^(?:explanation|solution|exp)\s*[:\-]\s*(.+)/i);
+      if (expMatch && curQ) { curQ.explanation = expMatch[1].trim(); continue; }
+      if (curQ && !/^(?:time|duration|max marks)/i.test(line)) {
+        if (lastOptIdx >= 0) curQ.options[lastOptIdx] += ' ' + line;
+        else curQ.text += ' ' + line;
+      }
+    }
+    flushQ();
+    for (const q of qs) {
+      if (q.answer === null && answerKey[q.num] !== undefined) q.answer = answerKey[q.num];
+      if (q.answer === null) q.answer = 0;
+    }
+
+    parsedQuestions = qs;
+    if (!qs.length) { if (typeof toast === 'function') toast('Could not detect MCQs. Check format or try Photo AI!'); return; }
+    document.getElementById('parsedPreviewCard').style.display = 'block';
+    document.getElementById('parsedCountBadge').textContent = `${qs.length} Qs`;
+    document.getElementById('setupTime').value = timeInfo ? timeInfo.mins : Math.max(5, Math.ceil(qs.length));
+    document.getElementById('timerDetectedNote').innerHTML = timeInfo
+      ? `⏱️ Detected from PDF: <b>"${esc(timeInfo.raw)}"</b> (${timeInfo.mins} min)`
+      : `ℹ️ No timer found in PDF. Defaulted to ${Math.max(5, qs.length)} min (you can edit).`;
+    document.getElementById('parsedQList').innerHTML = qs.map((q, i) => `
+      <div style="border-bottom:1px solid var(--border);padding:8px 0;font-size:12px;">
+        <b>${i+1}. ${esc(q.text)}</b>
+        <div class="row" style="margin-top:4px;justify-content:space-between;">
+          <span class="badge">${esc(q.subject)} • ${esc(q.topic)}</span>
+          <select style="width:auto;padding:3px 6px;font-size:11px;" onchange="parsedQuestions[${i}].answer=parseInt(this.value)">
+            ${['A','B','C','D'].map((l, idx) => `<option value="${idx}" ${q.answer===idx?'selected':''}>Ans: ${l}</option>`).join('')}
+          </select>
+        </div>
+      </div>`).join('');
+    if (typeof toast === 'function') toast(`Parsed ${qs.length} questions!`);
+  };
 })();
